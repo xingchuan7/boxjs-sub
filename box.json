@@ -1,0 +1,36 @@
+{
+  "id": "xiaomi.fixed.sub",
+  "name": "Xiaomi修复版订阅",
+  "author": "@Xiaomi",
+  "repo": "https://github.com/xingchuan7/boxjs-sub",
+  "apps": [
+    {
+      "id": "sfexpress_fixed",
+      "name": "顺丰速运(修复版)",
+      "keys": [
+        "chavy_login_sfexpress"
+      ],
+      "author": "@wangfei021325, @chavyleung (patched by Xiaomi)",
+      "repo": "https://github.com/chavyleung/scripts/blob/master/sfexpress",
+      "script": "https://raw.githubusercontent.com/xingchuan7/boxjs-sub/main/sfexpress.js",
+      "icons": [
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/sfexpress.png",
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/sfexpress.png"
+      ]
+    },
+    {
+      "id": "sfexpress_wx",
+      "name": "顺丰速运(小程序版)",
+      "keys": [
+        "sf_wx_cookie"
+      ],
+      "author": "@smallfawn (flow), by Xiaomi",
+      "repo": "https://github.com/xingchuan7/boxjs-sub",
+      "script": "https://raw.githubusercontent.com/xingchuan7/boxjs-sub/main/sf-wx.js",
+      "icons": [
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Alpha/sfexpress.png",
+        "https://raw.githubusercontent.com/Orz-3/mini/master/Color/sfexpress.png"
+      ]
+    }
+  ]
+}
