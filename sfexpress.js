@@ -1,6 +1,28 @@
 const $ = new Env('顺丰速运')
 $.KEY_login = 'chavy_login_sfexpress'
 
+$.jar = {}
+function parseSetCookie(raw, jar) {
+  if (!raw) return jar
+  const items = Array.isArray(raw) ? raw : String(raw).split(/, (?=[^;,]+?=)/)
+  for (const item of items) {
+    const first = String(item).split(';')[0]
+    const idx = first.indexOf('=')
+    if (idx > 0) jar[first.slice(0, idx).trim()] = first.slice(idx + 1).trim()
+  }
+  return jar
+}
+function collectCookies(resp) {
+  try {
+    const h = (resp && resp.headers) || {}
+    parseSetCookie(h['Set-Cookie'] || h['set-cookie'], $.jar)
+  } catch (e) {}
+}
+function jarHeader() {
+  const ks = Object.keys($.jar)
+  return ks.length ? ks.map((k) => `${k}=${$.jar[k]}`).join('; ') : null
+}
+
 !(async () => {
   await loginapp()
   await $.wait('1000')
@@ -21,6 +43,7 @@ function loginapp() {
   return $.http
     .post(loginOpts)
     .then((resp) => {
+      collectCookies(resp)
       $.login = JSON.parse(resp.body)
     })
     .catch((err) => {
@@ -31,9 +54,16 @@ function loginapp() {
 function loginweb() {
   const sign = encodeURIComponent($.login.obj.sign)
   const loginOpts = {
-    url: `https://mcs-mimp-web.sf-express.com/mcs-mimp/share/app/shareRedirect?sign=${sign}&source=SFAPP&bizCode=647@RnlvejM1R3VTSVZ6d3BNaXJxRFpOUVVtQkp0ZnFpNDBKdytobm5TQWxMeHpVUXVrVzVGMHVmTU5BVFA1bXlwcw==`
+    url: `https://mcs-mimp-web.sf-express.com/mcs-mimp/share/app/shareRedirect?sign=${sign}&source=SFAPP&bizCode=647@RnlvejM1R3VTSVZ6d3BNaXJxRFpOUVVtQkp0ZnFpNDBKdytobm5TQWxMeHpVUXVrVzVGMHVmTU5BVFA1bXlwcw==`,
+    headers: {}
   }
-  return $.http.get(loginOpts)
+  const ch = jarHeader()
+  if (ch) loginOpts.headers.Cookie = ch
+  return $.http.get(loginOpts).then((resp) => {
+    collectCookies(resp)
+    console.log(`loginweb status=${resp.statusCode || resp.status} cookies=${Object.keys($.jar).join(',') || '无'}`)
+    return resp
+  })
 }
 
 function sign() {
@@ -44,7 +74,10 @@ function sign() {
       'Content-Type': 'application/json'
     }
   }
+  const sch = jarHeader()
+  if (sch) signOpts.headers.Cookie = sch
   return $.http.post(signOpts).then((resp) => {
+    collectCookies(resp)
     $.sign = JSON.parse(resp.body)
   })
 }
@@ -55,7 +88,8 @@ function queryDailyTask() {
       url: `https://mcs-mimp-web.sf-express.com/mcs-mimp/commonPost/~memberNonactivity~integralTaskStrategyService~queryPointTaskAndSignFromES`,
       body: `{"channelType":"1"}`,
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        ...(jarHeader() ? { Cookie: jarHeader() } : {})
       }
     })
     .then((resp) => {
